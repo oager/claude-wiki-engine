@@ -88,7 +88,8 @@ From his NN recipe — generalizes to all complex systems:
 A change should contain the task and nothing else. Tidying nearby code, rewording comments you were not asked to touch, or reformatting a block on the way past makes the diff harder to review and can quietly break things you did not mean to change: code you only half understand often has a reason you cannot see yet.
 
 - Leave neighbouring code, comments and formatting as they are, and write in the way the file is already written, even if you'd have chosen otherwise.
-- Dead code you notice but did not create: point it out instead of removing it.
+- Code that already works is not refactored unless that is the task.
+- Dead code you notice but did not create: point it out instead of removing it, unless you were asked to remove it.
 - Leftovers your own change produced (an import, variable or helper nothing uses any more): clean those up.
 
 **In practice:** read the diff before you finish. Any line you cannot tie back to the request goes.
