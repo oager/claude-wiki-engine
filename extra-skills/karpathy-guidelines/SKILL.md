@@ -83,6 +83,29 @@ From his NN recipe — generalizes to all complex systems:
 
 **In practice:** Can't debug a 500-line function? Strip it down to 20 lines that reproduce the failure. Then fix that.
 
+## 11. Keep the diff to the task
+
+A change should contain the task and nothing else. Tidying nearby code, rewording comments you were not asked to touch, or reformatting a block on the way past makes the diff harder to review and can quietly break things you did not mean to change: code you only half understand often has a reason you cannot see yet.
+
+- Leave neighbouring code, comments and formatting as they are, and write in the way the file is already written, even if you'd have chosen otherwise.
+- Dead code you notice but did not create: point it out instead of removing it.
+- Leftovers your own change produced (an import, variable or helper nothing uses any more): clean those up.
+
+**In practice:** read the diff before you finish. Any line you cannot tie back to the request goes.
+
+## 12. Decide how you will know it worked, before you start
+
+Turn the request into a check that can pass or fail, then work until it passes. A vague goal ("make it work") means stopping to ask, or stopping too early; a concrete check lets you iterate on your own and shows the reviewer what "done" meant. This pairs with #6 (prove assumptions) and #7 (get the whole path running first).
+
+- A bug: first a test that fails because of it, then the fix that makes it pass.
+- New validation: tests with the inputs that should be rejected.
+- A refactor: the same tests green before and after.
+- Several steps: write each one with the check that closes it, e.g. `migrate config -> check: loader reads old and new format`.
+
+**In practice:** if you cannot say what result would prove the change wrong, you are not ready to write it.
+
+*The ideas behind #11 and #12 come from the community `multica-ai/andrej-karpathy-skills` collection; the wording here is our own.*
+
 ---
 
 ## Checklist before coding
@@ -92,4 +115,5 @@ From his NN recipe — generalizes to all complex systems:
 - [ ] Have the simplest solution in mind — not the most complete one
 - [ ] Clear on exactly what I'm changing and why
 - [ ] Plan to make changes one at a time with verify steps
-- [ ] Know what success looks like (how will I confirm it works)
+- [ ] Know what success looks like: a concrete check, ideally a test that fails first (#12)
+- [ ] Every line I'll change traces back to the request; nothing nearby "tidied" (#11)
