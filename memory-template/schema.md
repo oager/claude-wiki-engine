@@ -34,6 +34,29 @@ deterministic rule (decided in order):
 
 `MEMORY.md` indexes everything regardless of folder (`[Title](concepts/foo.md)`).
 
+## Where does it go? (check before you create)
+
+Before writing anything new, **search for an existing home first**: grep the topic in `MEMORY.md`
+and the page file names. Update the page that exists; create a page only when nothing covers it,
+and say which you did. A second page on one topic is how two pages end up contradicting each other.
+
+| What it is | Its one home | Elsewhere: link only |
+|---|---|---|
+| Running / paused / retired state of a service, job or bot | one run-state file of your choosing, if you keep one | never restate it in prose |
+| Reusable lesson that generalizes beyond one project | this wiki, `concepts/` | project notes link up |
+| Project-specific lesson, gotcha, verdict | that project's own notes | |
+| Live session state, next steps | the project handoff (if you use `/preflight` + `/sync`) | |
+| How to do a recurring task | the skill's `SKILL.md` | the wiki links to the skill |
+| How a repo works (setup, architecture) | the repo's own docs / `CLAUDE.md` | |
+
+### Status lives in one place
+
+Pages describe **what a thing is and what was learned**; they do not say whether it is running. A
+status sentence copied into prose goes stale the day the thing is paused, and a pause hand-copied
+into several pages leaves several stale sentences. Keep run state in one file and link to it. A
+dated historical fact ("paused on <date> because X") is fine in a decision record; a present-tense
+claim ("is live", "only job enabled") is not.
+
 ## Operations
 
 - **Ingest** — `/wiki-ingest` is the engine. Invoked manually or delegated from your own

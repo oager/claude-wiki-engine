@@ -139,15 +139,6 @@ def table(timeout=8):
         return {"supported": False, "procs": [], "reason": f"process probe output unreadable: {e}"[:160]}
 
 
-def chain_comms(rows, pid):
-    by, names, seen = {r["pid"]: r for r in rows}, [], set()
-    while pid in by and pid not in seen:
-        seen.add(pid)
-        names.append(by[pid]["comm"])
-        pid = by[pid]["ppid"]
-    return names
-
-
 def _harness_child(by, pid):
     """True when pid descends from Claude through a non-shell first hop (an MCP server or harness helper)."""
     chain, seen = [], set()
@@ -202,15 +193,26 @@ def linux_related(pid, pids, proc=Path("/proc")):
     return any(pid in linux_chain(p, proc) for p in pids)
 
 
+def session_claude_pid(by, my_pid):
+    """This session's Claude process: the first Claude in my_pid's parent chain, else CLAUDE_PID (set by Claude Code)
+    when it names a running Claude process. Under Git Bash, `sh run.sh` starts python through a short-lived MSYS
+    process that has already exited, so the chain stops at `sh` before it reaches claude.exe."""
+    pid = next((p for p in _ancestor_pids(by, my_pid) if is_claude(by[p]["comm"])), None)
+    if pid is None:
+        env = os.environ.get("CLAUDE_PID", "")
+        if env.isdigit() and int(env) in by and is_claude(by[int(env)]["comm"]):
+            pid = int(env)
+    return pid
+
+
 def running_in(root, rows, my_pid):
     """Processes whose command line names root, or that descend from this session's own Claude process (a `cd`'d
     shell's relative-arg jobs, invisible on the command line), minus this session's own chain, Claude itself,
     shells, PROBE_SKIP helpers and harness helpers (MCP servers and other non-shell children Claude spawned
     directly)."""
     by = {r["pid"]: r for r in rows}
-    mine = list(_ancestor_pids(by, my_pid))
-    claude_pid = next((pid for pid in mine if is_claude(by[pid]["comm"])), None)
-    mine = set(mine)
+    mine = set(_ancestor_pids(by, my_pid))
+    claude_pid = session_claude_pid(by, my_pid)
     pats = _root_patterns(root)
     found = []
     for r in rows:

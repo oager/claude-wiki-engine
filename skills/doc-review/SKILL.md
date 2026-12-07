@@ -26,6 +26,11 @@ skip them. List all files in scope and report the count before reading.
 ## Step 1 — Read ALL files in full
 Do not skip any file. Do not form opinions yet. This is the most important rule in this skill.
 
+**Delegated reads need a receipt.** When subagents do the reading, each returns one line per file:
+`<path> - read <lines read>/<total lines>`. A file not read in full counts as **unreviewed**, not clean:
+read it (or send it back out) before Step 2, and report the count. A skimmed page reads exactly like a
+clean one; in one real run, reading 12 skimmed pages in full turned up 13 real defects.
+
 ## Step 2 — Analysis passes (run all mentally before reporting)
 - **A · Staleness** — content true when written but no longer: outdated counts/versions/paths, "just fixed" notes now old, dead cross-references. Quote it, say why, propose the fix.
 - **B · Duplicates** — same substantive info in 2+ places. Name the canonical home; propose removing/one-lining the copy. (Don't flag deliberate cross-references or differing-detail copies.)
@@ -42,14 +47,25 @@ Do not skip any file. Do not form opinions yet. This is the most important rule 
   contradictions is aimed wrong. These are where the real defects live:
   - **Contradictions** — two pages asserting incompatible facts (counts, verdicts, causes, "X does" vs "X does not"). Highest-value check and the easiest to skip, because both sides read as confident prose. Quote both, say which is ground-truth-verified, propose the fix on the wrong one — never silently overwrite; note the reversal explicitly.
   - **Stale claims** — assertions a newer source or later page has superseded (distinct from Pass A: page-vs-page, not page-vs-world).
-  - **Concepts without a page** — a term used across ≥2 pages as if established, with no page defining it. Propose creating it, or pointing at the page that already covers it.
-  - **Data gaps** — claims resting on a number, quote, or threshold with no cited source, especially ones that steer decisions. Propose verifying against the primary source. **A rule is a hypothesis too**: if a convention cites no source and the corpus violates it lopsidedly, the rule is the likely defect, not the corpus.
+  - **Concepts without a page** — a term used across ≥2 pages as if established, with no page defining it. Propose creating it, or pointing at the page that already covers it. **Before flagging, look for an existing definition:** grep the term for an inline gloss (`"<term>" = ...`, a parenthetical) and for a page, skill or tool that covers it under another name. Defined inline where it is used, with one page that explains it, is not a gap.
+  - **Data gaps** — claims resting on a number, quote, or threshold with no cited source, especially ones that steer decisions. Propose verifying against the primary source. **A rule is a hypothesis too**: if a convention cites no source and the corpus violates it lopsidedly, the rule is the likely defect, not the corpus. **Dated outside claims with a decision resting on them** (a price, a deprecation, a law, a vendor date): verify against the official source in the same run and record the source and the date you read it. Tag `[unsourced as of <date>]` only when nothing depends on the claim; a tag on a claim weeks from its date just defers the miss.
+  - **Ground truth** — when a claim names something checkable, check it with a read-only command instead of reasoning about it: a path (does it exist?), a count (recount it), a command or flag (is it in the script?), a commit or "fixed in X" (`git log -1 <sha>`, did the file change?). An **ordering** ("before X", "after the fix", "already had Y") is settled by the commit dates of both events, never by dates written on pages: a page dates an event by when it was recorded, which can trail the commit by days. Report the command and its output with the finding.
+  - **Run-state claims in prose** — "is live", "N jobs enabled", "running", "paused": true the day they were written, stale the day the thing changes. If the wiki keeps run state in one place (schema.md "Status lives in one place"), propose replacing the sentence with a link to it, not a dated correction (a correction goes stale at the next change).
+  - **Two homes for one topic** — the same subject has a page in two stores (this wiki, a project's notes, a skill, CLAUDE.md). schema.md "Where does it go?" fixes the canonical home; propose turning the other copy into a link.
 
 ## Step 3 — Present findings
 Group by pass; for each: `[CATEGORY] file:line` / Current / Proposed / Risk (low|med). End with a summary table, then ask: "Which categories should I apply?"
 
+**No quote, no fix.** `Current` is the verbatim text being changed, enough to find it with an exact-match search.
+A finding that describes a problem without quoting it goes back to whoever found it; the fixer never guesses
+which sentence was meant.
+
 ## Step 4 — Apply approved changes
 One file at a time; report "Updated <file> — N changes." For expired/superseded pages, mark stale with a pointer — never delete. Update the `MEMORY.md` index entry if an indexed file changed.
+
+**Every correction carries its evidence.** A correction note that states a fact (a date, an ordering, a count, a
+status) cites the read-only command or primary source that settled it. Another wiki page is not evidence for a
+fact about code or systems: it is the thing being checked. Fixes can introduce errors too.
 
 ## Rules
 - Read-first, always. Conservative by default — when uncertain, flag rather than remove.

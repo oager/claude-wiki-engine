@@ -180,7 +180,7 @@ while. Skip silently otherwise.
 2. **2-question filter** per candidate: (a) does it pass the promotion rule in `_USER.md` Conventions (with none:
    promote only what is validated in two or more projects or clearly general — cheaper to miss than to poison)? (b) is it already covered by a wiki page
    (`grep` its topic in `memory/MEMORY.md`)? Only survivors proceed. Skip transient/operator/state
-   pages (SESSION_RESUME, live state, per-trader raw profiles, project-specific bug fixes).
+   pages (session diaries, live state, raw per-person notes, project-specific bug fixes).
 3. **Propose, gated:** show the user the shortlist with one-line rationales. Do NOT write anything
    without confirmation (promotion rule is deliberately conservative — "cheaper to miss than poison").
 4. **On approval:** hand each to `/wiki-ingest` (it adds the `source:` backlink to the auto-memory
@@ -189,6 +189,27 @@ while. Skip silently otherwise.
    next delta scan is cheap.
 
 If nothing new is promote-worthy, just log nothing and move on.
+
+### Step 2c: Keep the system organized (every /sync, about a minute)
+
+Checks, one report line each; skip silently when nothing applies.
+
+1. **Run state.** If you keep run state in one file (wiki schema.md "Status lives in one place") and this
+   session paused, resumed or retired something, that file must say so and be in the Step 3 push. Docs link
+   to it; they never restate run state.
+2. **One home per fact.** For every memory or wiki page this session CREATED: did a page on that topic
+   already exist (wiki schema.md "Where does it go?")? If yes, propose merging into it (supersession, not
+   deletion).
+3. **Skill feedback loop.** Did a skill used this session give an instruction that was wrong, missed a step,
+   was contradicted by reality, or had to be worked around? Propose the patch to that `SKILL.md`, gated per
+   item exactly like Step 1d:
+   ```
+   Skills:   1 proposal (reply e.g. "1 yes")
+     1. <skill>/SKILL.md: "<old line>" -> "<new line>"   evidence: <what happened this session>
+   ```
+   `yes`: apply it, add `- **YYYY-MM-DD**: <change> (<why>)` under the skill's `## Changelog` (create that
+   section at the bottom if missing), and add the file to the Step 3 push. `no`: nothing. A skill's own lesson
+   belongs in its SKILL.md, not in memory: the next run reads the skill.
 
 ## Step 3: Push vault
 
