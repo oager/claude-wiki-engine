@@ -36,6 +36,13 @@ conventions, routing, supersession, and guardrails. This skill is the *procedure
    situation that produced it (→ this wiki), or is it one-off project detail (→ that project's own
    notes)? When unsure, leave it out.
 
+   **Existing home first (check before you create).** Follow schema.md "Where does it go?": grep the
+   topic's key nouns in `memory/MEMORY.md` and the `memory/*/` file names. If a page already covers the
+   topic, this ingest UPDATES that page (steps 5-8 apply to it) and step 4 says "updating `<page>`".
+   Create a new page only when nothing fits, and say why in step 4: a second page on one topic is how
+   two pages come to disagree. Never ingest run state (running / paused / enabled): see schema.md
+   "Status lives in one place".
+
 3. **Route to a subfolder** (schema routing rule, decided in order):
    1. factual summary of one source → `memory/sources/`
    2. about a named person/tool/service/system → `memory/entities/`

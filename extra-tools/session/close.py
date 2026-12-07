@@ -131,9 +131,10 @@ def running_work(root, proc=Path("/proc"), probe=None, other_pids=None):
         if not t["supported"]:
             return {"supported": False, "procs": [], "others_procs": [], "reason": t.get("reason", "no process probe")}
         rows = t["procs"]
-        if os.environ.get("CLAUDE_CODE_EXECPATH") and not any(map(_is_claude, procs.chain_comms(rows, os.getpid()))):
-            return {"supported": False, "procs": [], "others_procs": [], "reason": "claude process not recognized; update procs._CLAUDE_BIN"}
         by = {r["pid"]: r for r in rows}
+        if os.environ.get("CLAUDE_CODE_EXECPATH") and procs.session_claude_pid(by, os.getpid()) is None:
+            return {"supported": False, "procs": [], "others_procs": [], "reason": "claude process not recognized: "
+                    "none in the parent chain and CLAUDE_PID is not a running Claude (check procs._CLAUDE_BIN)"}
         return _split_others({"supported": True, "procs": procs.running_in(root, rows, os.getpid()), "via": "cmdline"},
                              other_pids, lambda pid: list(procs._ancestor_pids(by, pid)))
     # Under Claude but no ancestor looks like Claude: its process naming changed again, and the harness filter

@@ -17,7 +17,7 @@ MAP = """# DATA_CONSUMERS.md
 |---|---|---|---|
 | alice/demo-proj | `{sha}` | {date} | alice |
 | alice/other-repo (box `/srv/other`) | `abc1234` | 2026-10-20 | — |
-| hermes/ (in-repo) | *never swept* | — | — |
+| scripts/ (in-repo) | *never swept* | — | — |
 
 ## HTTP endpoints
 
@@ -71,17 +71,17 @@ def test_validate_reports_first_problem():
 
 def test_validate_seam_label_must_name_a_clone():
     # a typo in "<clones key>:<glob>" used to be skipped silently, so that seam was never checked
-    ok = {"clones": {"deepdesk": "~/dd"}, "seam_paths": ["deepdesk:src/*.py", "app/*.py"]}
+    ok = {"clones": {"partner": "~/dd"}, "seam_paths": ["partner:src/*.py", "app/*.py"]}
     assert rm.validate({"ripple": ok}) is None
-    bad = {"clones": {"deepdesk": "~/dd"}, "seam_paths": ["deepdsk:src/*.py"]}
-    assert rm.validate({"ripple": bad}) == "ripple.seam_paths: 'deepdsk:' names no ripple.clones entry"
+    bad = {"clones": {"partner": "~/dd"}, "seam_paths": ["partnr:src/*.py"]}
+    assert rm.validate({"ripple": bad}) == "ripple.seam_paths: 'partnr:' names no ripple.clones entry"
 
 
 # --- watermark parsing ------------------------------------------------------------------------------
 
 def test_parse_watermarks_reads_only_the_watermark_table():
     rows = rm.parse_watermarks(MAP.format(sha="1234567", date="2026-08-18"))
-    assert [r["repo"] for r in rows] == ["alice/demo-proj", "alice/other-repo", "hermes/"]
+    assert [r["repo"] for r in rows] == ["alice/demo-proj", "alice/other-repo", "scripts/"]
     assert rows[0] == {"repo": "alice/demo-proj", "sha": "1234567", "date": "2026-08-18", "swept_by": "alice"}
     assert rows[1]["swept_by"] is None and rows[2]["sha"] is None and rows[2]["date"] is None
 
@@ -102,7 +102,7 @@ def test_stale_watermark_counts_unswept_commits(repo):
     _origin_here(repo)
     b = rm.watermark_block(repo, {}, today=dt.date(2026, 11, 1))
     me = b["repos"][0]
-    assert b["stale"] is True and b["oldest_days"] == 75 and b["never_swept"] == ["hermes/"]
+    assert b["stale"] is True and b["oldest_days"] == 75 and b["never_swept"] == ["scripts/"]
     assert me["age_days"] == 75 and me["unswept"] == 2 and me["stale"] is True  # the map commit + "after 1"
     assert b["repos"][1]["unswept"] is None  # no local clone of alice/other-repo: unknown, never 0
 
@@ -110,9 +110,9 @@ def test_stale_watermark_counts_unswept_commits(repo):
 def test_fresh_watermark_is_not_stale(repo):
     _write_map(repo, _sha(repo), "2026-10-30")
     text = (repo / "docs/DATA_CONSUMERS.md").read_text(encoding="utf-8")
-    (repo / "docs/DATA_CONSUMERS.md").write_text(text.replace("| hermes/ (in-repo) | *never swept* | — | — |\n", ""),
+    (repo / "docs/DATA_CONSUMERS.md").write_text(text.replace("| scripts/ (in-repo) | *never swept* | — | — |\n", ""),
                                                  encoding="utf-8")
-    sh("git", "commit", "-qam", "drop hermes row", cwd=repo)
+    sh("git", "commit", "-qam", "drop scripts row", cwd=repo)
     _origin_here(repo)
     b = rm.watermark_block(repo, {}, today=dt.date(2026, 11, 1))
     assert [r["stale"] for r in b["repos"]] == [False, False] and b["stale"] is False

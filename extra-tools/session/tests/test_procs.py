@@ -56,7 +56,7 @@ def test_running_in_reports_relative_arg_job_under_session_claude():
 
 
 def test_running_in_excludes_cmd_launched_mcp_chain_windows():
-    # Task W / note 2026-09-28T1353Z-windows-acceptance: stdio MCP servers on Windows launch as
+    # Windows acceptance: stdio MCP servers on Windows launch as
     # `cmd /c npx ...`, so their first hop from Claude is `cmd` -- previously in SHELLS, so
     # _harness_child returned False and the node descendants got reported as running work "by
     # descent". Only J (a real Bash-tool job through bash/bash) must be reported.
@@ -176,3 +176,32 @@ def test_concurrent_unsupported(tmp_path):
 @pytest.mark.skipif(not os.path.isdir("/proc"), reason="Linux /proc only")
 def test_collect_reports_concurrent(vault, repo, fake):
     assert isinstance(op.collect(repo)["concurrent"], list)
+
+
+# Under Git Bash, `sh run.sh` starts python through a short-lived MSYS process that has already exited,
+# so the parent chain stops at `sh` and never reaches claude.exe. CLAUDE_PID (set by Claude Code) is the fallback.
+def _broken_chain_rows(root):
+    rows = [r for r in rows_for(root) if r["pid"] != ME]
+    return rows + [{"pid": 31, "ppid": 999, "comm": "sh", "cmdline": "sh run.sh close.py"},   # 999 has exited
+                   {"pid": ME, "ppid": 31, "comm": "python", "cmdline": "python close.py"}]
+
+
+def test_running_work_broken_chain_uses_claude_pid(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CODE_EXECPATH", "C:\\Users\\a\\claude-code\\2.1.281\\claude.exe")
+    monkeypatch.setenv("CLAUDE_PID", "20")
+    res = cl.running_work(ROOT, proc=tmp_path / "noproc",
+                          probe=lambda: {"supported": True, "procs": _broken_chain_rows(ROOT)})
+    assert res["supported"] is True and res["via"] == "cmdline"
+    assert [p["pid"] for p in res["procs"]] == [50, 70, 80]
+
+
+def test_running_work_broken_chain_without_claude_pid_is_unchecked(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CODE_EXECPATH", "C:\\Users\\a\\claude-code\\2.1.281\\claude.exe")
+    for bad in (None, "", "60", "12345", "x"):   # unset, empty, not Claude, not running, not a number
+        if bad is None:
+            monkeypatch.delenv("CLAUDE_PID", raising=False)
+        else:
+            monkeypatch.setenv("CLAUDE_PID", bad)
+        res = cl.running_work(ROOT, proc=tmp_path / "noproc",
+                              probe=lambda: {"supported": True, "procs": _broken_chain_rows(ROOT)})
+        assert res["supported"] is False and "not recognized" in res["reason"], bad
