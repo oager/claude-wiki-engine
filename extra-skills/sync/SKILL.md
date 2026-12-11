@@ -38,6 +38,7 @@ or in the inbox.
 looked: **merge** — keep their new Next up, Open items and Standing notes, add this session's, re-rank — never
 rewrite over them, and say `merged with a concurrent /sync (<updated_by>)` in the report. `updated_seen` null and the
 handoff exists → **merge** (the safe direction). Never rewrite a handoff you cannot prove you last read.
+Warnings are the exception to keeping: re-check the inherited ones (the Warnings row below) instead of carrying them over.
 Re-read the handoff's `updated` immediately before writing it; if it changed since Step 0, merge again.
 **Lanes:** while `sessions.others` is non-empty, prefix each Next up item this session adds with `[<focus>]` (this
 session's focus) and leave items in other lanes untouched. `sessions.focus` empty → set a focus first
@@ -56,7 +57,7 @@ session; Open questions → Next up; Context → Standing notes. Leave the legac
 | Section | Rule |
 |---|---|
 | Next up | **Rewrite.** Max 5, ranked; item 1 = where the next session starts. From this session's work, the previous Next up and Open items. |
-| Warnings | **Rewrite LAST**, after Steps 1a–1d (trim, inbox triage, repo handoff, proposals), because their results feed it. From Step 0: dirty / unpushed work, `no_pr_branches`, `ci_pending`, `running.procs`, `drift: true`, plus background tasks this session launched. `running.supported: false` (no process probe on this platform, or the probe failed; `running.reason` says which) → write `running work unchecked (<reason>)`, never `none`; likewise `git.error` → `PR state unchecked`. Untriaged notes = `inbox_notes` minus the notes Step 1b moved; any left → `N inbox notes untriaged`. From Step 1c's result: `ignored: true` → `repo handoff is gitignored (.claude/ ignored): collaborators can't see it`; `uncommitted: true` → `repo handoff not committed`. `seams.touched` non-empty and `seams.rippled` false → `seams changed, not rippled: <first 5 files>[ +N]; run /ripple reverse` (`seams` is null unless the Profile lists `ripple.seam_paths`; `/ripple` clears it by running `close.py ripple-done`). Nothing → `none` (= clean close). `running.others_procs` → Current state as `other session's work (<focus>)`, not Warnings. While `sessions.others` is non-empty, add one Warnings line: `another session is active here: dirty files may be theirs; commit only files you changed`. |
+| Warnings | **Rewrite LAST**, after Steps 1a–1d (trim, inbox triage, repo handoff, proposals), because their results feed it. From Step 0: dirty / unpushed work, `no_pr_branches`, `ci_pending`, `running.procs`, `drift: true`, plus background tasks this session launched. `running.supported: false` (no process probe on this platform, or the probe failed; `running.reason` says which) → write `running work unchecked (<reason>)`, never `none`; likewise `git.error` → `PR state unchecked`. Untriaged notes = `inbox_notes` minus the notes Step 1b moved; any left → `N inbox notes untriaged`. From Step 1c's result: `ignored: true` → `repo handoff is gitignored (.claude/ ignored): collaborators can't see it`; `uncommitted: true` → `repo handoff not committed`. `seams.touched` non-empty and `seams.rippled` false → `seams changed, not rippled: <first 5 files>[ +N]; run /ripple reverse` (`seams` is null unless the Profile lists `ripple.seam_paths`; `/ripple` clears it by running `close.py ripple-done`). Nothing → `none` (= clean close). `running.others_procs` → Current state as `other session's work (<focus>)`, not Warnings. While `sessions.others` is non-empty, add one Warnings line: `another session is active here: dirty files may be theirs; commit only files you changed`. **Inherited lines** (every line already in the section, from earlier syncs or other lanes) are never carried over unchecked. Drop the derived kinds listed above (`running work unchecked`, `PR state unchecked`, `inbox notes untriaged`, `another session is active here`, the repo handoff lines, `seams changed`): this sync's Step 0 derives its own. Re-check every other line with the check it implies (file still dirty or untracked, branch or PR still open, stash still listed) and drop it once resolved. Keep it, with its original date, when it still holds or cannot be checked from here (another machine, a user action, or a lane whose session is in `sessions.others`). A permanent rule (`never git add -A in <dir>`) moves to Standing notes; a line with nothing left to do moves to Current state or goes. Step 5 lists what was dropped or moved. |
 | Current state | **Rewrite:** live / deployed state and repo state. `running.via == "cmdline"` (Windows and macOS match the project path in command lines, weaker evidence than the Linux `/proc` probe) with empty `running.procs` → add `running work: none found (command-line match)` here, not under Warnings: it does not block a clean close. |
 | Open items | Add new, remove done. |
 | Profile | Add checks this session verified (preflight's `guessed` / `unknown` candidates that proved right, real unit names, health URLs, queue files, `deploys_from_repo`). List every Profile change in the Step 5 report. |
@@ -278,6 +279,7 @@ confirmation). Report the PR URL.
 ```
 SYNC: <key>, <local time>
 Handoff:  <handoff.path> · clean close ✓ | warnings: <list>
+Warnings: inherited <N kept> · dropped <list> · moved <list>   (only when inherited lines changed)
 Profile:  <checks added/changed | unchanged>
 Vault:    pushed <sha> | nothing to commit | deferred (<reason>)
 ```
@@ -311,3 +313,6 @@ Hardest-won traps (distilled — see Step 3 + the concept pages for full rationa
   the test is whether the line helps you decide to open the page, not its length
 - Only add genuinely new information — restating known facts wastes context next session
 - If nothing meaningful changed, say so and skip
+
+## Changelog
+- **2026-12-11**: Warnings: inherited lines are re-checked instead of carried over; derived lines are dropped and re-derived; permanent rules move to Standing notes (a merged handoff had grown to 27 warnings, about 18 of them obsolete, duplicated or standing rules).
